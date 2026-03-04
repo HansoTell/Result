@@ -7,7 +7,7 @@
 #include <optional>
 #include <iostream>
 
-#define CURRENT_LOCATION ::Error::SourceLocation{__FILE__, __func__, __LINE__}
+#define CURRENT_LOCATION ::Error::SourceLocation{ __FILE__, __func__, __LINE__ }
 
 //und refrences sollen möglich gemacht werden
 namespace Error {
@@ -44,7 +44,7 @@ namespace Error {
     inline std::ostream& operator<<(std::ostream& os, const ErrorValue<E>& errValue) {
         return os << "ErrorCode: " << errValue.ErrorCode << "\n" <<
                         "Message: " << errValue.Message.data() << "\n" << 
-                        "Location: " << errValue.Message << "\n"; 
+                        "Location: " << errValue.Location << "\n"; 
     }
 
 
@@ -67,12 +67,14 @@ namespace Error {
         Result(ErrorType&& error) : m_data(std::move(error)) {}
 
         bool isOK() const { return std::holds_alternative<value_Type>(m_data); }
-        bool isErr() const {return !isOK(); }
+        bool isErr() const { return !isOK(); }
 
         explicit operator bool() const { return isOK(); }
 
-        const value_Type& value() { return std::get<value_Type> (m_data); }
-        const ErrorType& error() { return std::get<ErrorType> (m_data); }
+        const value_Type& value() const { 
+            return std::get<value_Type> (m_data); 
+        }
+        const ErrorType& error() const { return std::get<ErrorType> (m_data); }
     };
 
 
@@ -94,4 +96,4 @@ namespace Error {
 
         const ErrorType& error() const { return m_error.value(); }
     };
-}
+} 
