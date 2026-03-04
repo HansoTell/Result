@@ -9,7 +9,6 @@
 
 #define CURRENT_LOCATION ::Error::SourceLocation{ __FILE__, __func__, __LINE__ }
 
-//und refrences sollen möglich gemacht werden
 namespace Error {
 
     struct SourceLocation {
@@ -28,20 +27,11 @@ namespace Error {
         E ErrorCode;
         std::string_view Message;
         SourceLocation Location;
-
-    //entfernen weil halt abhänig...
-        std::string toLog() const { 
-            std::string ErrorString;
-            ErrorString.reserve(128);    
-            ErrorString.append("Error Occured with ErrorCode: ").append(std::to_string(static_cast<int> (ErrorCode)))
-                        .append(" in ").append(Location.File).append(":").append(std::to_string(Location.line)).append(" ").append(Location.Function)
-                        .append(" With Message: ").append(Message);
-            return ErrorString;
-        }
     };
 
     template<typename E>
-    inline std::ostream& operator<<(std::ostream& os, const ErrorValue<E>& errValue) {
+    inline std::ostream& operator<<(std::ostream& os, const ErrorValue<E>& errValue) 
+    {
         return os << "ErrorCode: " << errValue.ErrorCode << "\n" <<
                         "Message: " << errValue.Message.data() << "\n" << 
                         "Location: " << errValue.Location << "\n"; 

@@ -13,7 +13,7 @@ using Result = ::Error::Result<T, TestError>;
 TEST(ResultTest, ConstructWithValue){
     Result<int> res(10);
 
-    EXPECT_TRUE(res.isOK());
+    ASSERT_TRUE(res.isOK());
     EXPECT_FALSE(res.isErr());
     EXPECT_TRUE(res);
 
@@ -57,7 +57,7 @@ TEST(ResultTest, ReferenceUsed){
 TEST(ResultTest, ConstAccess){
     const Result<int> res (5);
 
-    EXPECT_EQ(res.value(), 42);
+    EXPECT_EQ(res.value(), 5);
 }
 
 //void Tests
@@ -79,6 +79,12 @@ TEST(ResultVoidTest, ConstructWithError){
     EXPECT_EQ(res.error().Message, "Test");
 }
 
+TEST(ResultVoidTest, ErrorAccessThrowsError){
+    Result<void> res;
+
+    EXPECT_ANY_THROW(res.error());
+}
+
 Result<int> divide(int a, int b){
     if( b == 0 )
         return Error::make_error(TestError::eDivideError, "Divided by 0");
@@ -90,7 +96,7 @@ Result<int> divide(int a, int b){
 TEST(ResultUsageTest, ReturnFromFunktionCorrectly){
     auto res = divide(10, 2);
 
-    EXPECT_TRUE(res.isOK());
+    ASSERT_TRUE(res.isOK());
     EXPECT_EQ(res.value(), 5);
 }
 TEST(ResultUsageTest, ReturnFromFunktionError){
@@ -101,7 +107,17 @@ TEST(ResultUsageTest, ReturnFromFunktionError){
     EXPECT_EQ(res.error().Message, "Divided by 0");
 }
 
+//Error Value Tests
 
+TEST(ErrorValueTest, make_error){
+    auto err = Error::make_error(TestError::eNotFound, "Test");
+
+    EXPECT_EQ(err.ErrorCode, TestError::eNotFound);
+    EXPECT_EQ(err.Message, "Test");
+    EXPECT_STREQ(err.Location.File, __FILE__);
+    EXPECT_NE(err.Location.line, 0);
+    EXPECT_NE(err.Location.Function, "");
+}
 
 
 
