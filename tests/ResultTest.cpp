@@ -119,6 +119,40 @@ TEST(ErrorValueTest, make_error){
     EXPECT_NE(err.Location.Function, "");
 }
 
+//Copy Error
+TEST(ErrorValueTest, copyError){
+    auto err = Error::make_error(TestError::eNotFound, "Test");
+
+    auto cpyErr = Error::copy_error(err);
+
+    EXPECT_EQ(err.ErrorCode, cpyErr.ErrorCode);
+    EXPECT_STREQ(err.Message.data(), cpyErr.Message.data());
+    EXPECT_STREQ(err.Location.File, cpyErr.Location.File);
+    EXPECT_STREQ(err.Location.Function, cpyErr.Location.Function);
+    EXPECT_EQ(err.Location.line, err.Location.line);
+}
+
+Result<void> copyErrorTestMethod(){
+    auto err = divide(10, 0);
+
+    return Error::copy_error(err.error());
+}
+
+TEST(ErrorValueTest, copyErrorInMethodTEst){
+    auto cpyErr = copyErrorTestMethod();
+    auto err = divide(10, 0);
+
+
+    ASSERT_TRUE(cpyErr.isErr());
+    ASSERT_TRUE(err.isErr());
+    EXPECT_EQ(err.error().ErrorCode, cpyErr.error().ErrorCode);
+    EXPECT_STREQ(err.error().Message.data(), cpyErr.error().Message.data());
+    EXPECT_STREQ(err.error().Location.File, cpyErr.error().Location.File);
+    EXPECT_STREQ(err.error().Location.Function, cpyErr.error().Location.Function);
+    EXPECT_EQ(err.error().Location.line, err.error().Location.line);
+
+}
+
 
 
 

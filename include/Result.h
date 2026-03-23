@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstring>
 #include <functional>
 #include <string_view>
 #include <type_traits>
@@ -42,6 +43,18 @@ namespace Error {
     ErrorValue<E> make_error(E code, std::string_view msg){
         return { code, msg, CURRENT_LOCATION };
     }
+    
+    template<typename E>
+    ErrorValue<E>  copy_error(const ErrorValue<E>& errVal){
+        ErrorValue<E>newErr {};
+        newErr.ErrorCode = errVal.ErrorCode;
+        newErr.Message = errVal.Message;
+        newErr.Location = errVal.Location;
+        
+        return newErr;
+    }
+
+
 
     template<typename T, typename E>
     class Result {
