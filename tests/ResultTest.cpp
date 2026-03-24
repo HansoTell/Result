@@ -8,7 +8,6 @@ enum TestError {
 
 template <typename T>
 using Result = ::Error::Result<T, TestError>;
-#define MAKE_ERROR(code, msg) ::Error::make_error<TestError>(code, msg)
 
 TEST(ResultTest, ConstructWithValue){
     Result<int> res(10);
@@ -21,7 +20,7 @@ TEST(ResultTest, ConstructWithValue){
 }
 
 TEST(ResultTest, ConstructWithError){
-    Result<void> res = Error::make_error(TestError::eInvalidInput, "Test");
+    Result<void> res = MAKE_ERROR(TestError::eInvalidInput, "Test");
 
     EXPECT_FALSE(res.isOK());
     EXPECT_TRUE(res.isErr());
@@ -32,7 +31,7 @@ TEST(ResultTest, ConstructWithError){
 }
 
 TEST(ResultTest, ValueAccessThrowsError){
-    Result<int> res = Error::make_error(TestError::eNotFound, "Test");
+    Result<int> res = MAKE_ERROR(TestError::eNotFound, "Test");
 
     EXPECT_ANY_THROW(res.value());
 }
@@ -70,7 +69,8 @@ TEST(ResultVoidTest, DeafultIsOk){
 }
 
 TEST(ResultVoidTest, ConstructWithError){
-    Result<void> res = Error::make_error(TestError::eNotFound, "Test");
+    Result<void> res = MAKE_ERROR(TestError::eNotFound, "Test");
+
     EXPECT_TRUE(res.isErr());
     EXPECT_FALSE(res.isOK());
     EXPECT_FALSE(res);
@@ -87,7 +87,8 @@ TEST(ResultVoidTest, ErrorAccessThrowsError){
 
 Result<int> divide(int a, int b){
     if( b == 0 )
-        return Error::make_error(TestError::eDivideError, "Divided by 0");
+        return MAKE_ERROR(TestError::eDivideError, "Divided by 0");
+    
 
     return a/b;
 }
@@ -110,25 +111,26 @@ TEST(ResultUsageTest, ReturnFromFunktionError){
 //Error Value Tests
 
 TEST(ErrorValueTest, make_error){
-    auto err = Error::make_error(TestError::eNotFound, "Test");
+    auto err = MAKE_ERROR(TestError::eNotFound,
+                          "Test");
 
     EXPECT_EQ(err.ErrorCode, TestError::eNotFound);
     EXPECT_EQ(err.Message, "Test");
-    EXPECT_STREQ(err.Location.File, __FILE__);
+    EXPECT_STREQ(err.Location.file, __FILE__);
     EXPECT_NE(err.Location.line, 0);
-    EXPECT_NE(err.Location.Function, "");
+    EXPECT_NE(err.Location.function, "");
 }
 
 //Copy Error
 TEST(ErrorValueTest, copyError){
-    auto err = Error::make_error(TestError::eNotFound, "Test");
+    auto err = MAKE_ERROR(TestError::eNotFound, "Test");
 
     auto cpyErr = Error::copy_error(err);
 
     EXPECT_EQ(err.ErrorCode, cpyErr.ErrorCode);
     EXPECT_STREQ(err.Message.data(), cpyErr.Message.data());
-    EXPECT_STREQ(err.Location.File, cpyErr.Location.File);
-    EXPECT_STREQ(err.Location.Function, cpyErr.Location.Function);
+    EXPECT_STREQ(err.Location.file, cpyErr.Location.file);
+    EXPECT_STREQ(err.Location.function, cpyErr.Location.function);
     EXPECT_EQ(err.Location.line, err.Location.line);
 }
 
@@ -147,12 +149,39 @@ TEST(ErrorValueTest, copyErrorInMethodTEst){
     ASSERT_TRUE(err.isErr());
     EXPECT_EQ(err.error().ErrorCode, cpyErr.error().ErrorCode);
     EXPECT_STREQ(err.error().Message.data(), cpyErr.error().Message.data());
-    EXPECT_STREQ(err.error().Location.File, cpyErr.error().Location.File);
-    EXPECT_STREQ(err.error().Location.Function, cpyErr.error().Location.Function);
+    EXPECT_STREQ(err.error().Location.file, cpyErr.error().Location.file);
+    EXPECT_STREQ(err.error().Location.function, cpyErr.error().Location.function);
     EXPECT_EQ(err.error().Location.line, err.error().Location.line);
 
 }
 
+//Makro Tests
+TEST(MAKE_ERROR_Makro, returnsErrorCorrectly){
+    auto err = MAKE_ERROR(TestError::eInvalidInput, "Test");
+
+    EXPECT_EQ(err.ErrorCode, TestError::eInvalidInput);
+    EXPECT_STREQ(err.Message.c_str(), "Test");
+}
+
+TEST(MAKE_ERROR_FMT, returnsCorrectly){
+    auto err = MAKE_ERROR_FMT(TestError::eInvalidInput, "Test ", 1, " what");
+
+    EXPECT_EQ(err.ErrorCode, TestError::eInvalidInput);
+    EXPECT_STREQ(err.Message.c_str(), "Test 1 what");
+}
+
+TEST(COPY_ERROR, copyCorrectly){
+    auto err = MAKE_ERROR(TestError::eInvalidInput, "Test");
+
+    auto errCpy = COPY_ERROR(err);
+
+    EXPECT_EQ(err.ErrorCode, errCpy.ErrorCode);
+    EXPECT_STREQ(errCpy.Message.c_str(), "Test");
+}
+
+TEST(COPY_ERROR, copyUsedInFunction){
+
+}
 
 
 

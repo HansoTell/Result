@@ -5,8 +5,6 @@ enum ErrorCodes {
     BSP = 0, Test, Beispiel
 };
 
-#define MAKE_ERROR(code, msg) ::Error::make_error<ErrorCodes>(code, msg)
-
 template <typename ReturnVal>
 using Result = Error::Result<ReturnVal, ErrorCodes>;
 
